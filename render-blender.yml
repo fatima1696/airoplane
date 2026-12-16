@@ -1,0 +1,132 @@
+name: Render 9x16 Vapor Cone (Blender Cycles Parallel)
+
+on:
+  workflow_dispatch:
+    inputs:
+      quality:
+        description: 'Render quality (preview = 540p fast test ~3m, hd = 1080p full quality ~15m)'
+        required: true
+        default: 'hd'
+        type: choice
+        options:
+          - preview
+          - hd
+
+jobs:
+  # Job 1: Generate voiceover FIRST and compute exact non-overlapping timeline.json
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg + espeak-ng fallback
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate Audio & Dynamic Timeline
+        run: python3 scripts/generate_audio.py
+
+      - name: Upload Audio, Timeline & Captions
+        uses: actions/upload-artifact@v4
+        with:
+          name: audio-timeline
+          path: |
+            output/master_audio.wav
+            output/timeline.json
+            output/captions.srt
+          retention-days: 1
+
+  # Job 2: Render all frames across 8 parallel Blender 4.2 LTS runners
+  render-chunks:
+    needs: [audio]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download timeline.json
+        uses: actions/download-artifact@v4
+        with:
+          name: audio-timeline
+          path: output
+
+      - name: Install FFmpeg & Pillow for textures
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg python3-pil libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libgl1
+
+      - name: Generate high-res dial & thermometer textures
+        run: python3 scripts/make_textures.py
+
+      - name: Download & Extract Blender 4.2.3 LTS
+        run: |
+          curl -fsSL https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz -o blender.tar.xz
+          tar -xf blender.tar.xz
+          mv blender-4.2.3-linux-x64 blender_bin
+
+      - name: Render Chunk ${{ matrix.chunk }} of 8
+        run: |
+          ./blender_bin/blender -b -P blender/render_chunk.py --             --chunk ${{ matrix.chunk }}             --total-chunks 8             --quality ${{ inputs.quality || 'hd' }}             --timeline output/timeline.json
+
+      - name: Upload video-chunk-${{ matrix.chunk }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-chunk-${{ matrix.chunk }}
+          path: output/chunk_${{ matrix.chunk }}.mp4
+          retention-days: 1
+
+  # Job 3: Stitch all 8 chunks, overlay crisp HUD telemetry, and mux synced audio
+  merge:
+    needs: [audio, render-chunks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg & Pillow
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg python3-pil
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Generate HUD badge PNGs from timeline
+        run: |
+          mkdir -p output
+          cp artifacts/audio-timeline/timeline.json output/timeline.json
+          python3 scripts/make_textures.py
+
+      - name: Stitch chunks, composite HUD & mux audio
+        run: |
+          python3 scripts/merge_video.py             --chunks-dir artifacts             --total-chunks 8             --audio artifacts/audio-timeline/master_audio.wav             --timeline artifacts/audio-timeline/timeline.json             --out output/vapor-cone-blender-9x16.mp4
+          cp artifacts/audio-timeline/captions.srt output/captions.srt
+
+      - name: Upload Final Blender Video & Captions
+        uses: actions/upload-artifact@v4
+        with:
+          name: vapor-cone-blender-9x16
+          path: |
+            output/vapor-cone-blender-9x16.mp4
+            output/captions.srt
+          retention-days: 14

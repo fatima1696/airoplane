@@ -1,0 +1,160 @@
+{
+  "meta": {
+    "title": "Why Fighter Jets Grow a Sudden Cloud (Transonic Vapor Cone)",
+    "fps": 24,
+    "voice": "en-US-AndrewNeural",
+    "voiceRate": "+0%",
+    "padSeconds": 0.45,
+    "endPadSeconds": 0.8
+  },
+  "shots": [
+    {
+      "id": "shot_01_hook",
+      "scene": "ocean_flyby",
+      "narration": "You have probably seen this ghostly white cone wrap around a fighter jet and assumed it just broke the sound barrier. It did not. This cloud forms just below Mach one, right around seven hundred miles an hour.",
+      "hud": [
+        {
+          "frac_start": 0.05,
+          "frac_end": 0.48,
+          "label": "BELOW MACH 1.0",
+          "accent": "cyan"
+        },
+        {
+          "frac_start": 0.5,
+          "frac_end": 0.96,
+          "label": "MACH 0.90  |  ~700 MPH",
+          "accent": "amber"
+        }
+      ],
+      "sfx": [
+        "jet_roar_low"
+      ]
+    },
+    {
+      "id": "shot_02_airfoil",
+      "scene": "airfoil_tunnel",
+      "narration": "Even though the jet is still subsonic, the air forced to curve over its canopy and wings has to sprint faster just to keep up. In that thin zone, local airflow actually crosses the speed of sound.",
+      "hud": [
+        {
+          "frac_start": 0.05,
+          "frac_end": 0.5,
+          "label": "JET SPEED: MACH 0.90",
+          "accent": "slate"
+        },
+        {
+          "frac_start": 0.52,
+          "frac_end": 0.96,
+          "label": "LOCAL AIRFLOW: MACH 1.18",
+          "accent": "amber"
+        }
+      ],
+      "sfx": [
+        "wind_tunnel_sweep"
+      ]
+    },
+    {
+      "id": "shot_03_pressure",
+      "scene": "instrument_chamber",
+      "narration": "When air accelerates that fast, its pressure plunges by nearly a quarter in a fraction of a second. Whenever gas expands and loses pressure, its temperature crashes too, dropping more than twenty degrees Celsius almost instantly.",
+      "hud": [
+        {
+          "frac_start": 0.06,
+          "frac_end": 0.5,
+          "label": "PRESSURE: -25%  (0.75 BAR)",
+          "accent": "cyan"
+        },
+        {
+          "frac_start": 0.52,
+          "frac_end": 0.96,
+          "label": "TEMP DROP: -22\u00b0C",
+          "accent": "cyan"
+        }
+      ],
+      "sfx": [
+        "pressure_drop_sub"
+      ]
+    },
+    {
+      "id": "shot_04_humid_sea",
+      "scene": "humid_sea_pass",
+      "narration": "Low above the ocean, the air is already packed with invisible water vapor. The moment that sudden chill pushes the air below its dew point, moisture snaps into billions of microscopic water droplets, painting a bright cloud right around the fuselage.",
+      "hud": [
+        {
+          "frac_start": 0.06,
+          "frac_end": 0.48,
+          "label": "HUMID SEA AIR  |  85% RH",
+          "accent": "cyan"
+        },
+        {
+          "frac_start": 0.5,
+          "frac_end": 0.96,
+          "label": "BELOW DEW POINT  ->  CONDENSATION",
+          "accent": "frost"
+        }
+      ],
+      "sfx": [
+        "vapor_bloom"
+      ]
+    },
+    {
+      "id": "shot_05_shockwave",
+      "scene": "shockwave_slice",
+      "narration": "That supersonic pocket cannot hold forever. It slams into a sharp shockwave where pressure snaps right back up. The air instantly warms again and every droplet evaporates on the spot, carving that razor-sharp back edge.",
+      "hud": [
+        {
+          "frac_start": 0.06,
+          "frac_end": 0.48,
+          "label": "NORMAL SHOCKWAVE WALL",
+          "accent": "amber"
+        },
+        {
+          "frac_start": 0.5,
+          "frac_end": 0.96,
+          "label": "PRESSURE +25%  |  INSTANT EVAPORATION",
+          "accent": "amber"
+        }
+      ],
+      "sfx": [
+        "shock_snap"
+      ]
+    },
+    {
+      "id": "shot_06_topdown",
+      "scene": "topdown_cycle",
+      "narration": "So the cloud is not actually hitching a ride. Fresh air condenses at the front and vanishes at the back. Each tiny droplet only exists for about one hundredth of a second.",
+      "hud": [
+        {
+          "frac_start": 0.08,
+          "frac_end": 0.95,
+          "label": "DROPLET LIFESPAN: ~0.01 SEC",
+          "accent": "frost"
+        }
+      ],
+      "sfx": [
+        "jet_roar_low"
+      ]
+    },
+    {
+      "id": "shot_07_desert",
+      "scene": "desert_contrast",
+      "narration": "That is why you spot these cones low over warm, humid oceans. Fly the exact same jet at the exact same speed over a dry desert, and there is not enough moisture to form a cloud at all.",
+      "hud": [
+        {
+          "frac_start": 0.05,
+          "frac_end": 0.46,
+          "label": "HUMID OCEAN: 85% RH  ->  CONE FORMS",
+          "accent": "cyan"
+        },
+        {
+          "frac_start": 0.5,
+          "frac_end": 0.96,
+          "label": "DRY DESERT: 15% RH  ->  NO CLOUD",
+          "accent": "amber"
+        }
+      ],
+      "sfx": [
+        "desert_wind"
+      ]
+    }
+  ]
+}
